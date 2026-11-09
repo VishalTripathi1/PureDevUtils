@@ -2,6 +2,10 @@
 
 Changes are local and uncommitted. Nothing was deployed, merged, posted or sent externally. The starting working tree was clean; no AGENTS.md was found in the repository or checked ancestor directories. No dependency or framework migration was needed.
 
+## Follow-up — November 9, 2026
+
+Google Analytics (G-NJGDM6G49C) was restored in the shared layout at the user's request. The static-host CSP now permits the Google tag and analytics collection endpoints, while continuing to block Cloudflare's independently injected beacon. The privacy policy and export check were updated accordingly. A live read-only check confirms the currently deployed site is still the older build: its CSP blocks Google Analytics and its HTML has no Google tag. Deploy the new `out/` export through the existing hosting process before expecting data in Analytics. The local production build and export check pass with the tag in all 22 pages.
+
 ## Confirmed implementation
 
 - Next.js 15.5.23, React 19.1.1, TypeScript 5.8.3, Vitest 3.2.7; static export (`output: export`) to `out/`. The old `npm start` used incompatible `next start`; it now serves the static export, just like `npm run preview`.
@@ -13,7 +17,7 @@ Changes are local and uncommitted. Nothing was deployed, merged, posted or sent 
 - New three-page tutorial collection with index, tool backlinks, reference links and sitemap entries. Promotional drafts are saved separately, not published.
 - New matching SVG brand mark, SVG icon and ICO fallback. Homepage highlights priority tools above its decorative terminal on mobile. Corrected the awkward formatter title and duplicate homepage title suffix. All titles/descriptions are unique.
 - Preserved one WebSite object and og:site_name. Removed unsupported SearchAction; retained visible-content-aligned FAQ, breadcrumb and software application markup without ratings or rich-result promises.
-- Removed Google Analytics scripts and its CSP allowances. No application usage events added. Cloudflare beacon remains disallowed. Privacy policy now distinguishes local tool data, hosting requests, browser storage and host-injected analytics; it makes no anonymous-analytics guarantee.
+- The October 19 review removed Google Analytics scripts and its CSP allowances. The November 9 follow-up re-enabled page-view analytics after user request; tool inputs and results are not sent as analytics events. Cloudflare beacon remains disallowed. Privacy policy describes both analytics and local tool-data handling.
 - Sitemap has 22 public pages (home, privacy, 16 tools, tutorial index, 3 tutorials), with the substantive edit date 2026-10-19 rather than a new timestamp on each build.
 
 ## Verification performed
@@ -22,11 +26,11 @@ Changes are local and uncommitted. Nothing was deployed, merged, posted or sent 
 - Final: **55 tests across 17 files passed**, with optional real-dependency compilation enabled. Lint, production build and `git diff --check` passed.
 - Java compilation: javac 19.0.1 with `--release 8` for POJOs and `--release 17` for records. Dependency-free, Jackson-annotated and Lombok POJO examples compiled using actual Jackson annotations 2.17.3 and Lombok 1.18.36 jars downloaded from Maven Central into `/tmp`. The generated default Java file downloaded through the browser also compiled.
 - Unit coverage includes UUID bounds/format/unsupported crypto and export serialization; Java identifiers, collisions, root shapes, nesting, array merging, numeric inference/precision rejection, nulls, limits, modes and escaping; URL reserved characters, Unicode, percent errors, spaces, plus signs, double encoding; clipboard failure messages and local blob URL lifecycle.
-- `npm run check:export`: actual initial HTML for all 22 pages has one main H1, one relevant unique description, unique title and correct self canonical. Internal links resolve, tutorials have incoming tool links, explanatory content is present without JS, no noindex on public pages, one WebSite object, valid JSON-LD syntax and no analytics scripts. This is not a Google rich-results eligibility test.
+- `npm run check:export` at the October 19 review checked actual initial HTML for all 22 pages and confirmed metadata, links, explanatory content, structured data and no analytics scripts. The November 9 check now requires the Google Analytics tag on every page and continues to reject Cloudflare beacon injection. This is not a Google rich-results eligibility test.
 - Local HTTP checks: homepage, representative tool and tutorial return 200; nonexistent path returns 404. Exported CSP and other security headers are served by the preview.
 - Live read-only checks: homepage and UUID page return 200; www homepage and www UUID URL return path-preserving 301 redirects to non-www; a nonexistent URL returns 404. Existing redirects appear intentional. The exact historical excluded Search Console URLs were not supplied, so their individual canonical/redirect cases cannot be identified from this session.
 - Browser: desktop 1280px and mobile 390px; light/dark rendering; mobile navigation and form labels; bulk UUID generation and invalid quantity feedback; copy success feedback; actual TXT (10 UUIDs) and CSV (100 UUIDs plus header) downloads verified from disk; nested Java POJO/Jackson output, record mode and disabled Lombok, Lombok POJO output; URL modes, malformed decoding, Unicode, literal plus and Ctrl+Enter. Console errors/warnings were empty during the UUID check.
-- Privacy: source inspection found no fetch/XHR/beacon/WebSocket or analytics calls in tool logic/interfaces. Preview-only counters saw zero external resources, zero XHR/beacons, and **unchanged fetch/resource counts during UUID, Java and URL transformations**. Next's internal route prefetches account for initial fetches. No payloads were captured or logged. This verifies the exercised local paths, not Cloudflare settings, arbitrary extensions or every browser environment.
+- Privacy: source inspection found no fetch/XHR/beacon/WebSocket or analytics calls in tool logic/interfaces. The site-level Google tag measures page views and basic browser/device information, not tool inputs or outputs. The original October 19 preview counters saw zero external resources, zero XHR/beacons, and unchanged fetch/resource counts during UUID, Java and URL transformations, before Google Analytics was restored. No payloads were captured or logged. This verifies the exercised local paths, not Cloudflare settings, arbitrary extensions or every browser environment.
 
 ## Local performance observations
 

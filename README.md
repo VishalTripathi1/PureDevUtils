@@ -1,6 +1,6 @@
 # PureDevUtils
 
-16 browser-based developer utilities built with Next.js 15.5.23, React 19.1.1 and TypeScript. Tool contents stay in browser memory; the application has no analytics events, API handlers or upload endpoints.
+16 browser-based developer utilities built with Next.js 15.5.23, React 19.1.1 and TypeScript. Tool contents stay in browser memory; Google Analytics measures page views and basic browser/device information, but the application does not send tool inputs or results as analytics events. There are no API handlers or upload endpoints.
 
 ## Run and verify
 
@@ -39,8 +39,8 @@ JAVA_TEST_CLASSPATH=/path/jackson-annotations.jar:/path/lombok.jar npm test
 1. Review the local diff and `docs/implementation-review.md`.
 2. Run the checks above. Configure the existing static host to run `npm ci && npm run build`, with output directory `out` and a supported Node version (tested with Node 22).
 3. Upload/deploy the entire `out/`, including `_headers` and `404.html`, through the existing deployment process. Keep extensionless HTML routing; do not install an SPA catch-all that returns 200 for nonexistent paths.
-4. In Cloudflare, disable automatic Web Analytics beacon injection for this site. It is currently injected outside this repository and blocked by CSP. Do not add a broad CSP exception. Google Analytics has been removed from the application; Search Console can still measure search traffic.
+4. In Cloudflare, keep automatic Web Analytics beacon injection disabled. It is injected outside this repository and blocked by CSP. The application loads Google Analytics (G-NJGDM6G49C); the CSP allows only its tag and collection hosts.
 5. Preserve the existing path-preserving www → non-www 301 redirect and HTTPS behavior. These are hosting settings, not Next server redirects (this app has no production Next server).
-6. Verify deployed 200/301/404 responses, canonical URLs, headers, sitemap, favicon, no injected analytics and tool interactions. The sitemap includes tutorials; resubmission is optional if Google already reads the same sitemap URL.
+6. Verify deployed 200/301/404 responses, canonical URLs, headers, sitemap, favicon, Google Analytics collection requests, no Cloudflare analytics injection, and tool interactions. The sitemap includes tutorials; resubmission is optional if Google already reads the same sitemap URL.
 
 See `docs/implementation-review.md` for verification results and remaining external checks.

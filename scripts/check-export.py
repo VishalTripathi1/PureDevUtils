@@ -34,7 +34,8 @@ for url in urls:
     assert page.title and page.title not in titles,(path,'title')
     assert len(page.descriptions)==1 and page.descriptions[0] not in descriptions,(path,'description')
     assert not page.noindex,(path,'noindex')
-    assert 'googletagmanager.com' not in html and 'cloudflareinsights.com' not in html,path
+    assert 'googletagmanager.com/gtag/js?id=G-NJGDM6G49C' in html and 'G-NJGDM6G49C' in html,path
+    assert 'cloudflareinsights.com' not in html,path
     assert all(d.get('@type')!='SearchAction' and 'potentialAction' not in d for d in page.structured)
     if path.startswith('/tools/'):
         assert 'Limitations and details' in html and 'How to use' in html,path
@@ -48,4 +49,4 @@ for path in pages:
         assert any(path in p.links for route,p in pages.items() if route.startswith('/tools/')),(path,'orphan tutorial')
 assert sum(d.get('@type')=='WebSite' for d in pages['/'].structured)==1
 assert (root/'404.html').exists()
-print(f'PASS: {len(pages)} public pages, unique titles/descriptions, one H1, self canonicals, initial HTML guides, structured data, internal links, and no application analytics scripts.')
+print(f'PASS: {len(pages)} public pages, unique titles/descriptions, one H1, self canonicals, initial HTML guides, structured data, internal links, Google Analytics tag, and no Cloudflare analytics injection.')
