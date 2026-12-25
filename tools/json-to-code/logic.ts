@@ -38,7 +38,7 @@ const pythonKeywords = new Set([
 ]);
 
 const pythonBuiltins = new Set([
-  "Any", "Dict", "List", "Optional", "Root", "Value", "json", "dataclass",
+  "Any", "Dict", "List", "Optional", "Value", "json", "dataclass",
 ]);
 
 function pythonFieldName(raw: string) {
@@ -136,7 +136,7 @@ function generatePython(value: unknown): CodeResult {
 
   const state: PythonState = {
     classes: [],
-    classNames: new Set(["Root", ...pythonBuiltins]),
+    classNames: new Set(pythonBuiltins),
   };
   pythonType(root, "Root", state);
 
