@@ -7,8 +7,19 @@ export async function copyText(text: string) {
 export function downloadText(text: string, filename: string, mime = "text/plain") {
   if (!globalThis.URL?.createObjectURL) throw new Error("Downloads unavailable. Copy the output instead.");
   const url = URL.createObjectURL(new Blob([text], { type: `${mime};charset=utf-8` }));
-  const link = document.createElement("a");
-  link.href = url; link.download = filename;
-  document.body.appendChild(link); link.click(); link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  let link: HTMLAnchorElement | undefined;
+  let appended = false;
+  let clicked = false;
+  try {
+    link = document.createElement("a");
+    link.href = url; link.download = filename;
+    document.body.appendChild(link);
+    appended = true;
+    link.click();
+    clicked = true;
+  } finally {
+    if (appended) link?.remove();
+    if (clicked) setTimeout(() => URL.revokeObjectURL(url), 1000);
+    else URL.revokeObjectURL(url);
+  }
 }

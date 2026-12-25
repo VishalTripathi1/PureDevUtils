@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useSubmitShortcut } from "@/lib/use-shortcut";
 import { ShortcutHint, useModifierKey } from "@/components/shortcut-hint";
 import { validateJson } from "./logic";
 
@@ -13,10 +14,7 @@ export function JsonValidatorInterface() {
   const modifier = useModifierKey();
   const validate = () => setResult(validateJson(input));
   const clear = () => { setInput(""); setResult(null); inputRef.current?.focus(); };
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key === "Enter") { event.preventDefault(); validate(); } };
-    window.addEventListener("keydown", onKeyDown); return () => window.removeEventListener("keydown", onKeyDown);
-  });
+  useSubmitShortcut(validate);
   return <section className="workbench" aria-label="JSON validator">
     <div className="editor-toolbar"><span>JSON input</span><div><button className="text-button" onClick={() => setInput(exampleJson)}>Load example</button><button className="text-button" onClick={clear}>Clear</button></div></div>
     <textarea ref={inputRef} className="code-editor" value={input} onChange={(event) => { setInput(event.target.value); setResult(null); }} spellCheck={false} aria-label="JSON input to validate" placeholder={`Paste JSON here…\n\nPress ${modifier} + Enter to validate`} />

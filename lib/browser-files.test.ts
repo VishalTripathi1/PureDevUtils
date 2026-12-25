@@ -26,3 +26,26 @@ it("downloads a local blob and cleans up its URL", () => {
     vi.runAllTimers(); expect(revokeObjectURL).toHaveBeenCalledWith("blob:local");
   } finally { vi.useRealTimers(); }
 });
+it("revokes the object URL immediately if creating, appending, or clicking the link throws", () => {
+  const createObjectURL = vi.fn().mockReturnValue("blob:fail");
+  const revokeObjectURL = vi.fn();
+  vi.stubGlobal("URL", { createObjectURL, revokeObjectURL });
+
+  vi.stubGlobal("document", { createElement: () => { throw new Error("create failed"); }, body: { appendChild: vi.fn() } });
+  expect(() => downloadText("data", "file.txt")).toThrow("create failed");
+  expect(revokeObjectURL).toHaveBeenCalledTimes(1);
+  expect(revokeObjectURL).toHaveBeenLastCalledWith("blob:fail");
+
+  const remove = vi.fn();
+  const link = { href: "", download: "", click: vi.fn(), remove };
+  vi.stubGlobal("document", { createElement: () => link, body: { appendChild: () => { throw new Error("append failed"); } } });
+  expect(() => downloadText("data", "file.txt")).toThrow("append failed");
+  expect(remove).not.toHaveBeenCalled();
+  expect(revokeObjectURL).toHaveBeenCalledTimes(2);
+
+  link.click.mockImplementation(() => { throw new Error("click failed"); });
+  vi.stubGlobal("document", { createElement: () => link, body: { appendChild: vi.fn() } });
+  expect(() => downloadText("data", "file.txt")).toThrow("click failed");
+  expect(remove).toHaveBeenCalledOnce();
+  expect(revokeObjectURL).toHaveBeenCalledTimes(3);
+});

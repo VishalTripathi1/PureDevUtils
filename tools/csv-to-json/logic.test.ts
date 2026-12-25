@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { INPUT_LIMITS } from "@/lib/input-limits";
 import { csvToJson, parseCsv } from "./logic";
 
 describe("csvToJson", () => {
@@ -41,5 +42,9 @@ describe("csvToJson", () => {
       ok: true,
       output: '[\n  {\n    "name": "Ada",\n    "age": ""\n  }\n]',
     });
+  });
+
+  it("rejects oversized CSV input", () => {
+    expect(csvToJson("a".repeat(INPUT_LIMITS.csvToJson + 1)).ok).toBe(false);
   });
 });

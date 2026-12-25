@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { INPUT_LIMITS } from "@/lib/input-limits";
 import { encodeUrl } from "./logic";
-describe("encodeUrl", () => { it("percent-encodes URL components", () => expect(encodeUrl("hello world?x=1&y=2")).toEqual({ ok: true, output: "hello%20world%3Fx%3D1%26y%3D2" })); });
+describe("encodeUrl", () => {
+  it("percent-encodes URL components", () => expect(encodeUrl("hello world?x=1&y=2")).toEqual({ ok: true, output: "hello%20world%3Fx%3D1%26y%3D2" }));
+  it("rejects oversized input", () => expect(encodeUrl("a".repeat(INPUT_LIMITS.urlEncode + 1)).ok).toBe(false));
+});
 import { decodeUrl } from "../url-decoder/logic";
 it("distinguishes URL modes, Unicode and form conventions", () => {
   expect(encodeUrl("hello world & team")).toEqual({ok:true,output:"hello%20world%20%26%20team"});

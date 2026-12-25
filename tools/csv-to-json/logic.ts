@@ -1,3 +1,5 @@
+import { INPUT_LIMITS, checkInputSize } from "@/lib/input-limits";
+
 export type ConvertResult = { ok: true; output: string } | { ok: false; error: string };
 
 export function parseCsv(input: string): string[][] {
@@ -71,6 +73,8 @@ export function parseCsv(input: string): string[][] {
 
 export function csvToJson(input: string): ConvertResult {
   if (!input.trim()) return { ok: false, error: "Paste CSV to convert it." };
+  const sizeError = checkInputSize(input, INPUT_LIMITS.csvToJson, "CSV input");
+  if (sizeError) return { ok: false, error: sizeError };
 
   try {
     const [headers, ...data] = parseCsv(input);

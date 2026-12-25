@@ -1,3 +1,5 @@
+import { INPUT_LIMITS, JSON_MAX_DEPTH, validateJsonLimits } from "@/lib/input-limits";
+
 export type ConvertResult = { ok: true; output: string } | { ok: false; error: string };
 
 function scalar(value: string | number | boolean | null) {
@@ -58,6 +60,8 @@ function toYaml(value: unknown, depth = 0): string {
 
 export function jsonToYaml(input: string): ConvertResult {
   if (!input.trim()) return { ok: false, error: "Paste JSON to convert it." };
+  const limitError = validateJsonLimits(input, INPUT_LIMITS.json, JSON_MAX_DEPTH.general);
+  if (limitError) return { ok: false, error: limitError };
   try {
     return { ok: true, output: toYaml(JSON.parse(input)) };
   } catch (error) {

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useSubmitShortcut } from "@/lib/use-shortcut";
 import { ShortcutHint } from "@/components/shortcut-hint";
 import { diffJson, displayValue, type DiffResult } from "./logic";
 
@@ -12,7 +13,7 @@ export function JsonDiffInterface() {
   const leftRef = useRef<HTMLTextAreaElement>(null);
   const compare = () => setResult(diffJson(left, right));
   const clear = () => { setLeft(""); setRight(""); setResult(null); leftRef.current?.focus(); };
-  useEffect(() => { const onKeyDown = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key === "Enter") { event.preventDefault(); compare(); } }; window.addEventListener("keydown", onKeyDown); return () => window.removeEventListener("keydown", onKeyDown); });
+  useSubmitShortcut(compare);
   return <section className="workbench" aria-label="JSON diff">
     <div className="editor-toolbar"><span>Compare JSON documents</span><div><button className="text-button" onClick={() => { setLeft(leftExample); setRight(rightExample); setResult(null); }}>Load example</button><button className="text-button" onClick={clear}>Clear</button></div></div>
     <div className="diff-inputs">

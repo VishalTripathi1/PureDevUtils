@@ -38,8 +38,14 @@ describe("Java models", () => {
   });
   it("bounds deep and oversized samples", () => {
     expect(generateJava(' '.repeat(1_000_001)).ok).toBe(false);
-    let nested: unknown = {}; for(let i=0;i<42;i++) nested = {nested};
-    expect(generateJava(JSON.stringify(nested)).ok).toBe(false);
+
+    let allowed: unknown = {};
+    for (let i = 0; i < 39; i++) allowed = { nested: allowed };
+    expect(generateJava(JSON.stringify(allowed)).ok).toBe(true);
+
+    let rejected: unknown = {};
+    for (let i = 0; i < 40; i++) rejected = { nested: rejected };
+    expect(generateJava(JSON.stringify(rejected)).ok).toBe(false);
   });
   it.skipIf(!process.env.JAVA_TEST_CLASSPATH)("compiles Jackson POJOs/records and Lombok POJOs with real dependencies", () => {
     const directory = mkdtempSync(join(tmpdir(),"puredevutils-java-deps-"));

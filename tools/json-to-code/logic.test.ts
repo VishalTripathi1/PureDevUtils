@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { INPUT_LIMITS, JSON_MAX_DEPTH } from "@/lib/input-limits";
 import { jsonToCode } from "./logic";
 
 describe("jsonToCode", () => {
@@ -129,5 +130,14 @@ describe("jsonToCode", () => {
   it("rejects invalid JSON", () => {
     expect(jsonToCode("{", "java").ok).toBe(false);
     expect(jsonToCode("{", "python").ok).toBe(false);
+  });
+
+  it("rejects oversized and deeply nested JSON for TypeScript and Python", () => {
+    const tooBig = " ".repeat(INPUT_LIMITS.jsonToCode + 1);
+    const tooDeep = '{"a":'.repeat(JSON_MAX_DEPTH.codegen + 1) + "1" + "}".repeat(JSON_MAX_DEPTH.codegen + 1);
+    for (const lang of ["typescript", "python"] as const) {
+      expect(jsonToCode(tooBig, lang).ok).toBe(false);
+      expect(jsonToCode(tooDeep, lang).ok).toBe(false);
+    }
   });
 });
