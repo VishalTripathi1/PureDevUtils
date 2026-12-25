@@ -18,6 +18,15 @@ describe("jsonToCode", () => {
     }
   });
 
+  it("sanitizes reserved and numeric TypeScript interface names", () => {
+    const result = jsonToCode('{"class":{"value":1},"1-item":{"enabled":true}}', "typescript");
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.output).toContain("export interface ClassModel {");
+      expect(result.output).toContain("export interface Model1Item {");
+    }
+  });
+
   it("generates Java using the Java model generator", () => {
     const result = jsonToCode('{"age":25,"rating":4.5}', "java");
     expect(result.ok).toBe(true);
