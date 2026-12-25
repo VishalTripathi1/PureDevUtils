@@ -5,7 +5,7 @@ import { useSubmitShortcut } from "@/lib/use-shortcut";
 import { ShortcutHint, useModifierKey } from "@/components/shortcut-hint";
 import { decodeJwt } from "./logic";
 
-const example = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiQWRhIn0.signature";
+const example = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiQWRhIn0.c2lnbmF0dXJl";
 
 export function JwtDecoderInterface() {
   const [input, setInput] = useState(""); const [result, setResult] = useState<ReturnType<typeof decodeJwt> | null>(null);

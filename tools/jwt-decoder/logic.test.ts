@@ -17,6 +17,18 @@ describe("decodeJwt", () => {
     });
   });
 
+  it("decodes the UI example JWT", () => {
+    expect(
+      decodeJwt(
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiQWRhIn0.c2lnbmF0dXJl",
+      ),
+    ).toEqual({
+      ok: true,
+      header: '{\n  "alg": "HS256",\n  "typ": "JWT"\n}',
+      payload: '{\n  "sub": "123",\n  "name": "Ada"\n}',
+    });
+  });
+
   it("handles Base64URL - and _ characters in payload", () => {
     const t = `${b64url('{"alg":"HS256"}')}.${b64url('{"data":"subjects?_d"}')}.sig_nature-1`;
     const result = decodeJwt(t);
