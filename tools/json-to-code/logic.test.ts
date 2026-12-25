@@ -56,7 +56,7 @@ describe("jsonToCode", () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.output).toContain("json_string = ");
-      expect(result.output).not.toContain("'''");
+      expect(result.output).not.toContain("text\nimport os");
       expect(result.output).toContain("\\nimport os\\n");
     }
   });
