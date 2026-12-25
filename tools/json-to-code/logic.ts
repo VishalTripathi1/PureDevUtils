@@ -214,7 +214,7 @@ export function jsonToCode(input: string, lang: Lang): CodeResult {
 
     const root = Array.isArray(parsed) ? parsed[0] : parsed;
     const definitions: string[] = [];
-    const usedNames = new Set(["Root"]);
+    const usedNames = new Set<string>();
     typeScriptType(root, "Root", definitions, usedNames);
 
     return { ok: true, output: definitions.reverse().join("\n\n") };
