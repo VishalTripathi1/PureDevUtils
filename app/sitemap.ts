@@ -1,7 +1,18 @@
 import type { MetadataRoute } from "next";
-import { getSitemapUrls } from "@/lib/seo";
+import { buildAbsoluteUrl, getSitemapUrls } from "@/lib/seo";
+
 export const dynamic = "force-static";
+
+// Use actual content dates rather than the build date. Update these only
+// when the corresponding page receives a substantive content change.
+const lastModifiedByUrl: Record<string, string> = {
+  [buildAbsoluteUrl("/")]: "2026-10-19",
+  [buildAbsoluteUrl("/privacy")]: "2026-11-09",
+};
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  // All listed pages were revised with this release. Update only for substantive edits.
-  return getSitemapUrls().map(url => ({ url, lastModified: "2026-10-19" }));
+  return getSitemapUrls().map((url) => ({
+    url,
+    lastModified: lastModifiedByUrl[url] ?? "2026-10-19",
+  }));
 }
