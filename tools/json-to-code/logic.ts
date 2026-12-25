@@ -175,7 +175,7 @@ const typeScriptReserved = new Set([
 function typeScriptClassName(raw: string, usedNames: Set<string>) {
   let name = cap(raw);
   if (/^\d/.test(name)) name = "Model" + name;
-  if (typeScriptReserved.has(name)) name += "Model";
+  if (typeScriptReserved.has(name) || typeScriptReserved.has(name.toLowerCase())) name += "Model";
   return uniqueName(name, usedNames);
 }
 
