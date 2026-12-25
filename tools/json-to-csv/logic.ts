@@ -1,6 +1,10 @@
 export type ConvertResult = { ok: true; output: string } | { ok: false; error: string };
 
-function flatten(value: unknown, path = "", result: Record<string, string> = {}) {
+function flatten(
+  value: unknown,
+  path = "",
+  result: Record<string, string> = Object.create(null),
+) {
   if (value === null || typeof value !== "object") { result[path] = value === null ? "" : String(value); return result; }
   if (Array.isArray(value)) { result[path] = JSON.stringify(value); return result; }
   for (const [key, item] of Object.entries(value)) flatten(item, path ? `${path}.${key}` : key, result);
@@ -9,11 +13,11 @@ function flatten(value: unknown, path = "", result: Record<string, string> = {})
 
 function escapeCsv(value: string) {
   // Guard against CSV/formula injection: if a cell value starts with =, +,
-  // -, or @, spreadsheet apps (Excel, Google Sheets, LibreOffice) can
-  // interpret it as a formula when the file is opened, which can run
-  // arbitrary commands via DDE. Prefixing with a single quote forces the
-  // cell to be read as plain text while keeping the visible value intact.
-  const guarded = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  // -, or @ (including after leading whitespace or ASCII control characters),
+  // or starts with a tab/carriage return, spreadsheet apps (Excel, Google
+  // Sheets, LibreOffice) can interpret it as a formula when the file is
+  // opened. Prefixing with a single quote treats the cell as plain text.
+  const guarded = /^(?:[\s\u0000-\u001f\u007f]*[=+\-@]|[\t\r])/.test(value) ? `'${value}` : value;
   return /[",\n\r]/.test(guarded) ? `"${guarded.replaceAll('"', '""')}"` : guarded;
 }
 
@@ -26,6 +30,6 @@ export function jsonToCsv(input: string): ConvertResult {
     const rows = parsed.map((item) => flatten(item));
     const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
     if (columns.length === 0) return { ok: true, output: "" };
-    return { ok: true, output: [columns.map(escapeCsv).join(","), ...rows.map((row) => columns.map((column) => escapeCsv(row[column] ?? "")).join(","))].join("\n") };
+    return { ok: true, output: [columns.map(escapeCsv).join(","), ...rows.map((row) => columns.map((column) => escapeCsv(Object.hasOwn(row, column) ? row[column] : "")).join(","))].join("\n") };
   } catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Invalid JSON." }; }
 }

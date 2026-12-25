@@ -105,7 +105,7 @@ function pythonType(value: unknown, hint: string, state: PythonState): PythonTyp
     return {
       name: uniqueName(pythonFieldName(jsonKey), usedFields),
       type: field.type,
-      deserialize: field.deserialize.replaceAll("KEY", JSON.stringify(jsonKey)),
+      deserialize: field.deserialize.replaceAll("KEY", () => JSON.stringify(jsonKey)),
     };
   });
 

@@ -94,6 +94,24 @@ describe("jsonToCode", () => {
     }
   });
 
+  it("preserves $-replacement characters in Python JSON keys", () => {
+    const input = JSON.stringify({
+      "a$&b": "one",
+      "c$$d": "two",
+      "e$'f": "three",
+      "g$`h": "four",
+    });
+    const result = jsonToCode(input, "python");
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.output).toContain('data.get("a$&b")');
+      expect(result.output).toContain('data.get("c$$d")');
+      expect(result.output).toContain(`data.get("e$'f")`);
+      expect(result.output).toContain("data.get(\"g$`h\")");
+      expect(result.output).not.toContain("aKEYb");
+    }
+  });
+
   it("rejects primitive roots and empty arrays for TypeScript and Python", () => {
     for (const lang of ["typescript", "python"] as const) {
       expect(jsonToCode('"hello"', lang).ok).toBe(false);

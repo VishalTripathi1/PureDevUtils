@@ -17,8 +17,8 @@ function walk(left: unknown, right: unknown, path: string, entries: DiffEntry[])
     const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
     for (const key of [...keys].sort()) {
       const nextPath = path ? `${path}.${key}` : key;
-      if (!(key in left)) entries.push({ path: nextPath, kind: "added", right: right[key] });
-      else if (!(key in right)) entries.push({ path: nextPath, kind: "removed", left: left[key] });
+      if (!Object.hasOwn(left, key)) entries.push({ path: nextPath, kind: "added", right: right[key] });
+      else if (!Object.hasOwn(right, key)) entries.push({ path: nextPath, kind: "removed", left: left[key] });
       else walk(left[key], right[key], nextPath, entries);
     }
     return;
