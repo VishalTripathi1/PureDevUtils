@@ -179,23 +179,6 @@ function typeScriptClassName(raw: string, usedNames: Set<string>) {
   return uniqueName(name, usedNames);
 }
 
-const typeScriptReserved = new Set([
-  "any", "boolean", "break", "case", "catch", "class", "const", "continue",
-  "debugger", "default", "delete", "do", "else", "enum", "export", "extends",
-  "false", "finally", "for", "function", "if", "import", "in", "instanceof",
-  "new", "null", "number", "private", "protected", "public", "return", "static",
-  "super", "switch", "this", "throw", "true", "try", "typeof", "var", "void",
-  "while", "with", "yield", "string", "symbol", "unknown", "object",
-  "String", "Number", "Boolean", "Object", "Array", "Date", "Promise",
-]);
-
-function typeScriptClassName(raw: string, usedNames: Set<string>) {
-  let name = cap(raw);
-  if (/^\d/.test(name)) name = "Model" + name;
-  if (typeScriptReserved.has(name.toLowerCase())) name += "Model";
-  return uniqueName(name, usedNames);
-}
-
 function typeScriptType(
   value: unknown,
   hint: string,
