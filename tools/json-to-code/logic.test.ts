@@ -70,7 +70,7 @@ describe("jsonToCode", () => {
     if (result.ok) {
       expect(result.output).toContain("async_: bool");
       expect(result.output).toContain("a_b: str");
-      expect(result.output).toContain("a_b_2: str");
+      expect(result.output).toContain("a_b2: str");
       expect(result.output).toContain("class Item:");
       expect(result.output).toContain("class Item2:");
     }
