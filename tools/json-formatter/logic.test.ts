@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { INPUT_LIMITS, JSON_MAX_DEPTH } from "@/lib/input-limits";
 import { formatJson } from "./logic";
 
 describe("formatJson", () => {
@@ -12,5 +13,10 @@ describe("formatJson", () => {
     const result = formatJson(input);
     expect(result.ok).toBe(true);
     if (result.ok) expect(JSON.parse(result.output)).toHaveLength(10000);
+  });
+  it("rejects oversized and deeply nested JSON", () => {
+    expect(formatJson(" ".repeat(INPUT_LIMITS.json + 1)).ok).toBe(false);
+    expect(formatJson("[" .repeat(JSON_MAX_DEPTH.general) + "]".repeat(JSON_MAX_DEPTH.general)).ok).toBe(true);
+    expect(formatJson("[".repeat(JSON_MAX_DEPTH.general + 1) + "]".repeat(JSON_MAX_DEPTH.general + 1)).ok).toBe(false);
   });
 });

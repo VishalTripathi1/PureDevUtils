@@ -1,3 +1,5 @@
+import { INPUT_LIMITS, JSON_MAX_DEPTH, validateJsonLimits } from "@/lib/input-limits";
+
 export type DiffKind = "added" | "removed" | "changed";
 export type DiffEntry = { path: string; kind: DiffKind; left?: unknown; right?: unknown };
 export type DiffResult = { ok: true; entries: DiffEntry[] } | { ok: false; error: string };
@@ -30,6 +32,10 @@ function walk(left: unknown, right: unknown, path: string, entries: DiffEntry[])
 
 export function diffJson(leftInput: string, rightInput: string): DiffResult {
   if (!leftInput.trim() || !rightInput.trim()) return { ok: false, error: "Paste JSON into both inputs to compare them." };
+  const leftError = validateJsonLimits(leftInput, INPUT_LIMITS.jsonDiffSide, JSON_MAX_DEPTH.general, "Original JSON");
+  if (leftError) return { ok: false, error: leftError };
+  const rightError = validateJsonLimits(rightInput, INPUT_LIMITS.jsonDiffSide, JSON_MAX_DEPTH.general, "Changed JSON");
+  if (rightError) return { ok: false, error: rightError };
   try {
     const entries: DiffEntry[] = [];
     walk(JSON.parse(leftInput), JSON.parse(rightInput), "root", entries);

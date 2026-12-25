@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { copyText, downloadText } from "@/lib/browser-files";
+import { useSubmitShortcut } from "@/lib/use-shortcut";
 import { ShortcutHint, useModifierKey } from "@/components/shortcut-hint";
 import { minifyJson } from "./logic";
 
@@ -11,9 +13,9 @@ export function JsonMinifierInterface() {
   const inputRef = useRef<HTMLTextAreaElement>(null); const modifier = useModifierKey();
   const minify = () => { const result = minifyJson(input); if (result.ok) { setOutput(result.output); setError(""); } else { setOutput(""); setError(result.error); } };
   const clear = () => { setInput(""); setOutput(""); setError(""); inputRef.current?.focus(); };
-  const copy = async () => { if (!output) return; await navigator.clipboard.writeText(output); setCopied(true); window.setTimeout(() => setCopied(false), 1800); };
-  const download = () => { const url = URL.createObjectURL(new Blob([output], { type: "application/json" })); const link = document.createElement("a"); link.href = url; link.download = "minified.json"; link.click(); URL.revokeObjectURL(url); };
-  useEffect(() => { const onKeyDown = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key === "Enter") { event.preventDefault(); minify(); } }; window.addEventListener("keydown", onKeyDown); return () => window.removeEventListener("keydown", onKeyDown); });
+  const copy = async () => { if (!output) return; try { await copyText(output); setCopied(true); setError(""); window.setTimeout(() => setCopied(false), 1800); } catch (e) { setError((e as Error).message); } };
+  const download = () => { try { downloadText(output, "minified.json", "application/json"); } catch (e) { setError((e as Error).message); } };
+  useSubmitShortcut(minify);
   return <section className="workbench" aria-label="JSON minifier">
     <div className="editor-toolbar"><span>Input JSON</span><div><button className="text-button" onClick={() => setInput(exampleJson)}>Load example</button><button className="text-button" onClick={clear}>Clear</button></div></div>
     <textarea ref={inputRef} className="code-editor" value={input} onChange={(event) => setInput(event.target.value)} spellCheck={false} aria-label="JSON input to minify" placeholder={`Paste JSON here…\n\nPress ${modifier} + Enter to minify`} />

@@ -1,3 +1,4 @@
+import { INPUT_LIMITS, JSON_MAX_DEPTH, validateJsonLimits } from "@/lib/input-limits";
 import { generateJava } from "../json-to-java/logic";
 
 export type CodeResult = { ok: true; output: string } | { ok: false; error: string };
@@ -216,6 +217,8 @@ function typeScriptType(
 export function jsonToCode(input: string, lang: Lang): CodeResult {
   if (lang === "java") return generateJava(input);
   if (!input.trim()) return { ok: false, error: "Paste JSON to generate code." };
+  const limitError = validateJsonLimits(input, INPUT_LIMITS.jsonToCode, JSON_MAX_DEPTH.codegen);
+  if (limitError) return { ok: false, error: limitError };
 
   try {
     const parsed: unknown = JSON.parse(input);

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { copyText, downloadText } from "@/lib/browser-files";
+import { useSubmitShortcut } from "@/lib/use-shortcut";
 import { ShortcutHint, useModifierKey } from "@/components/shortcut-hint";
 
 type Converter = (input: string) => { ok: true; output: string } | { ok: false; error: string };
@@ -27,7 +28,7 @@ export function TextConverter({ converter, conversionKey, inputLabel, outputLabe
   const clear = () => { setInput(""); setOutput(""); setError(""); inputRef.current?.focus(); };
   const copy = async () => { if (!output) return; try { await copyText(output); setCopied(true); setError(""); } catch (e) { setError((e as Error).message); } };
   const download = () => { try { downloadText(output, outputFilename, mimeType); } catch (e) { setError((e as Error).message); } };
-  useEffect(() => { const onKeyDown = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key === "Enter") { event.preventDefault(); convert(); } }; window.addEventListener("keydown", onKeyDown); return () => window.removeEventListener("keydown", onKeyDown); });
+  useSubmitShortcut(convert);
   return <section className="workbench" aria-label={actionLabel}>
     <div className="editor-toolbar"><span>{inputLabel}</span><div><button className="text-button" onClick={() => setInput(example)}>Load example</button><button className="text-button" onClick={clear}>Clear</button></div></div>
     <textarea ref={inputRef} className="code-editor" value={input} onChange={(event) => setInput(event.target.value)} spellCheck={false} aria-label={inputLabel} placeholder={`Paste ${inputLabel.toLowerCase()} here…\n\nPress ${modifier} + Enter to convert`} />

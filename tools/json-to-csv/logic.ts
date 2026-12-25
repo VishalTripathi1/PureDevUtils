@@ -1,3 +1,5 @@
+import { INPUT_LIMITS, JSON_MAX_DEPTH, validateJsonLimits } from "@/lib/input-limits";
+
 export type ConvertResult = { ok: true; output: string } | { ok: false; error: string };
 
 function flatten(
@@ -23,6 +25,8 @@ function escapeCsv(value: string) {
 
 export function jsonToCsv(input: string): ConvertResult {
   if (!input.trim()) return { ok: false, error: "Paste a JSON array to convert it." };
+  const limitError = validateJsonLimits(input, INPUT_LIMITS.jsonToCsv, JSON_MAX_DEPTH.general);
+  if (limitError) return { ok: false, error: limitError };
   try {
     const parsed: unknown = JSON.parse(input);
     if (!Array.isArray(parsed)) return { ok: false, error: "JSON → CSV requires a top-level array of objects." };

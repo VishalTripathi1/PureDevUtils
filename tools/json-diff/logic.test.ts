@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { INPUT_LIMITS, JSON_MAX_DEPTH } from "@/lib/input-limits";
 import { diffJson } from "./logic";
 
 describe("diffJson", () => {
@@ -37,4 +38,13 @@ describe("diffJson", () => {
   it("compares arrays by index", () => expect(diffJson('[1,2]', '[1,3]').ok && (diffJson('[1,2]', '[1,3]') as { entries: { path: string }[] }).entries[0].path).toBe("root[1]"));
   it("requires both documents", () => expect(diffJson("{}", "").ok).toBe(false));
   it("rejects invalid JSON", () => expect(diffJson("{", "{}").ok).toBe(false));
+  it("rejects oversized and deeply nested JSON on either side", () => {
+    expect(diffJson(" ".repeat(INPUT_LIMITS.jsonDiffSide + 1), "{}").ok).toBe(false);
+    expect(diffJson("{}", " ".repeat(INPUT_LIMITS.jsonDiffSide + 1)).ok).toBe(false);
+    const okDeep = "[".repeat(JSON_MAX_DEPTH.general) + "]".repeat(JSON_MAX_DEPTH.general);
+    const tooDeep = "[".repeat(JSON_MAX_DEPTH.general + 1) + "]".repeat(JSON_MAX_DEPTH.general + 1);
+    expect(diffJson(okDeep, okDeep).ok).toBe(true);
+    expect(diffJson(tooDeep, "{}").ok).toBe(false);
+    expect(diffJson("{}", tooDeep).ok).toBe(false);
+  });
 });

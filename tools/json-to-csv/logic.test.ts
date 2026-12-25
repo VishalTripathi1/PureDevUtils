@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { INPUT_LIMITS, JSON_MAX_DEPTH } from "@/lib/input-limits";
 import { jsonToCsv } from "./logic";
 
 describe("jsonToCsv", () => {
@@ -35,4 +36,9 @@ describe("jsonToCsv", () => {
     expect(Object.getPrototypeOf({})).toBe(Object.prototype);
   });
   it("rejects non-array input", () => expect(jsonToCsv("{}").ok).toBe(false));
+  it("rejects oversized and deeply nested JSON", () => {
+    expect(jsonToCsv(" ".repeat(INPUT_LIMITS.jsonToCsv + 1)).ok).toBe(false);
+    const tooDeep = "[{" + '"a":'.repeat(JSON_MAX_DEPTH.general) + "1" + "}".repeat(JSON_MAX_DEPTH.general) + "}]";
+    expect(jsonToCsv(tooDeep).ok).toBe(false);
+  });
 });

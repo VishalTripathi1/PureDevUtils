@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { copyText, downloadText } from "@/lib/browser-files";
+import { useSubmitShortcut } from "@/lib/use-shortcut";
 import { ShortcutHint, useModifierKey } from "@/components/shortcut-hint";
 import { formatJson } from "./logic";
 
@@ -20,19 +22,19 @@ export function JsonFormatterInterface() {
   }
   async function copyOutput() {
     if (!output) return;
-    await navigator.clipboard.writeText(output);
-    setCopied(true); window.setTimeout(() => setCopied(false), 1800);
+    try {
+      await copyText(output);
+      setCopied(true); setError(""); window.setTimeout(() => setCopied(false), 1800);
+    } catch (e) {
+      setError((e as Error).message);
+    }
   }
   function clear() { setInput(""); setOutput(""); setError(""); inputRef.current?.focus(); }
   function download() {
-    const blob = new Blob([output], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a"); link.href = url; link.download = "formatted.json"; link.click(); URL.revokeObjectURL(url);
+    try { downloadText(output, "formatted.json", "application/json"); }
+    catch (e) { setError((e as Error).message); }
   }
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key === "Enter") { event.preventDefault(); format(); } };
-    window.addEventListener("keydown", onKeyDown); return () => window.removeEventListener("keydown", onKeyDown);
-  });
+  useSubmitShortcut(format);
   return <section className="workbench" aria-label="JSON formatter">
     <div className="editor-toolbar"><span>Input JSON</span><div><button className="text-button" onClick={() => setInput(starterJson)}>Load example</button><button className="text-button" onClick={clear}>Clear</button></div></div>
     <textarea ref={inputRef} className="code-editor" value={input} onChange={(event) => setInput(event.target.value)} spellCheck={false} aria-label="JSON input" placeholder={`Paste JSON here…\n\nPress ${modifier} + Enter to format`} />
