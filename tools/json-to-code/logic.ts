@@ -167,6 +167,7 @@ function typeScriptType(
   hint: string,
   definitions: string[],
   usedNames: Set<string>,
+  isRoot = false,
 ): string {
   if (value === null) return "unknown";
 
@@ -214,8 +215,8 @@ export function jsonToCode(input: string, lang: Lang): CodeResult {
 
     const root = Array.isArray(parsed) ? parsed[0] : parsed;
     const definitions: string[] = [];
-    const usedNames = new Set<string>();
-    typeScriptType(root, "Root", definitions, usedNames);
+    const usedNames = new Set(["Root"]);
+    typeScriptType(root, "Root", definitions, usedNames, true);
 
     return { ok: true, output: definitions.reverse().join("\n\n") };
   } catch (error) {
