@@ -216,6 +216,7 @@ function typeScriptType(
   if (typeof value === "number") return "number";
   if (typeof value === "boolean") return "boolean";
 
+  if (isRoot) usedNames.add("Root");
   const name = isRoot ? "Root" : typeScriptClassName(hint, usedNames);
   const fields = Object.entries(value as Record<string, unknown>).map(([key, item]) => {
     const itemType = typeScriptType(item, cap(key), definitions, usedNames);
