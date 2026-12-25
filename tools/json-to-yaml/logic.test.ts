@@ -27,7 +27,7 @@ describe("jsonToYaml", () => {
   it("quotes YAML-reserved keys", () => {
     expect(jsonToYaml('{"true":"yes","123":"number","normal":"value"}')).toEqual({
       ok: true,
-      output: '"true": "yes"\n"123": "number"\nnormal: "value"',
+      output: '"123": "number"\n"true": "yes"\nnormal: "value"',
     });
   });
 });
