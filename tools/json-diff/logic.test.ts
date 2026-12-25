@@ -9,6 +9,31 @@ describe("diffJson", () => {
       { path: "root.old", kind: "removed", left: true },
     ] });
   });
+  it("treats prototype-named keys as normal own JSON properties", () => {
+    expect(diffJson('{}', '{"constructor":"c","toString":"t","__proto__":"p"}')).toEqual({
+      ok: true,
+      entries: [
+        { path: "root.__proto__", kind: "added", right: "p" },
+        { path: "root.constructor", kind: "added", right: "c" },
+        { path: "root.toString", kind: "added", right: "t" },
+      ],
+    });
+    expect(diffJson('{"constructor":"c","toString":"t","__proto__":"p"}', '{}')).toEqual({
+      ok: true,
+      entries: [
+        { path: "root.__proto__", kind: "removed", left: "p" },
+        { path: "root.constructor", kind: "removed", left: "c" },
+        { path: "root.toString", kind: "removed", left: "t" },
+      ],
+    });
+    expect(diffJson('{"__proto__":"a","constructor":"b"}', '{"__proto__":"x","constructor":"y"}')).toEqual({
+      ok: true,
+      entries: [
+        { path: "root.__proto__", kind: "changed", left: "a", right: "x" },
+        { path: "root.constructor", kind: "changed", left: "b", right: "y" },
+      ],
+    });
+  });
   it("compares arrays by index", () => expect(diffJson('[1,2]', '[1,3]').ok && (diffJson('[1,2]', '[1,3]') as { entries: { path: string }[] }).entries[0].path).toBe("root[1]"));
   it("requires both documents", () => expect(diffJson("{}", "").ok).toBe(false));
   it("rejects invalid JSON", () => expect(diffJson("{", "{}").ok).toBe(false));
