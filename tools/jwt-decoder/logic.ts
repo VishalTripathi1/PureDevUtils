@@ -68,6 +68,17 @@ function decodeJsonObjectSegment(
 }
 
 export function decodeJwt(input: string): JwtResult {
+
+  const sizeError = checkInputSize(
+    input,
+    INPUT_LIMITS.jwt,
+    "JWT input",
+  );
+
+  if (sizeError) {
+    return { ok: false, error: sizeError };
+  }
+
   const trimmed = input.trim();
 
   if (!trimmed) {
@@ -75,16 +86,6 @@ export function decodeJwt(input: string): JwtResult {
       ok: false,
       error: "Paste a JWT to decode its header and payload.",
     };
-  }
-
-  const sizeError = checkInputSize(
-    trimmed,
-    INPUT_LIMITS.jwt,
-    "JWT input",
-  );
-
-  if (sizeError) {
-    return { ok: false, error: sizeError };
   }
 
   const parts = trimmed.split(".");

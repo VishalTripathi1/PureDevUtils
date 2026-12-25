@@ -32,6 +32,16 @@ describe("decodeJwt", () => {
     expect(decodeJwt("a".repeat(INPUT_LIMITS.jwt + 1)).ok).toBe(false);
   });
 
+  it("rejects oversized input caused by whitespace surrounding a valid JWT", () => {
+    const validJwt = `${b64url('{"alg":"HS256","typ":"JWT"}')}.${b64url('{"sub":"123","name":"Ada"}')}.c2lnbmF0dXJl`;
+    const padded = " ".repeat(INPUT_LIMITS.jwt) + validJwt + " ".repeat(10);
+    const result = decodeJwt(padded);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toContain("64,000-character limit");
+    }
+  });
+
   it("rejects non-Base64URL characters, padding, and invalid segment lengths", () => {
     expect(decodeJwt(`${b64url("{}")}+.${b64url("{}")}.sig`).ok).toBe(false);
     expect(decodeJwt(`${b64url("{}")}=.${b64url("{}")}.sig`).ok).toBe(false);
