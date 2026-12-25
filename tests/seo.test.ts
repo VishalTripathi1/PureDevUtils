@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getSitemapXml, getRobotsTxt, buildToolUrl } from "@/lib/seo";
+import { getSitemapXml, getRobotsTxt, buildAbsoluteUrl, buildToolUrl } from "@/lib/seo";
+import sitemap from "@/app/sitemap";
 import { siteConfig } from "@/config/site";
 import { tools } from "@/tools/registry";
 
@@ -20,5 +21,11 @@ describe("SEO helpers", () => {
     expect(robots).toContain("User-agent: *");
     expect(robots).toContain("Allow: /");
     expect(robots).toContain("Sitemap: https://puredevutils.com/sitemap.xml");
+  });
+
+  it("uses the privacy policy's actual update date instead of the build date", () => {
+    const entries = sitemap();
+    const privacy = entries.find((entry) => entry.url === buildAbsoluteUrl("/privacy"));
+    expect(privacy?.lastModified).toBe("2026-11-09");
   });
 });
